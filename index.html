@@ -379,7 +379,7 @@ $('cYes').onclick=()=>{leads=leads.filter(l=>l.id!==delId);LS.set(LEADS,leads);i
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('cNo').click()});
 
 // izvoz / uvoz
-const dl=(name,txt,type)=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();return true}catch(e){return false}};
+const dl=(name,txt,type)=>{if(self.claude)return false;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();return true}catch(e){return false}};
 const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
 const toCsv=()=>{
  const H=['Datum','Ime','Firma','Mobitel','Status','Demo bukirao sam','Termin demoa','Nurture poslan',...ALLQ.map(q=>q[1]),'Bilješke'];

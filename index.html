@@ -136,7 +136,7 @@ const VID=[
  ['v10','Imaš li logo i boje brenda?']
 ];
 const ALLQ=[...QUAL,...VID];
-const qHtml=([id,t,h,k])=>`<div class="q"><div class="qh"><label for="${id}">${t}${k?'<span class="key">ključno</span>':''}${h?`<span class="hint">${h}</span>`:''}</label><button type="button" class="cp" data-q="${id}">Kopiraj</button></div><textarea id="${id}" rows="2" placeholder="Odgovor…"></textarea></div>`;
+const qHtml=([id,t,h,k])=>`<div class="q"><div class="qh"><label for="${id}">${t}${k?'<span class="key">po potrebi</span>':''}${h?`<span class="hint">${h}</span>`:''}</label><button type="button" class="cp" data-q="${id}">Kopiraj</button></div><textarea id="${id}" rows="2" placeholder="Odgovor…"></textarea></div>`;
 const head=(t,sec)=>`<div class="sh"><h2>${t}</h2>${sec?`<button type="button" class="cp" data-s="${sec}">Kopiraj sekciju</button>`:''}</div>`;
 
 document.getElementById('main').innerHTML=`

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Triage poziv</title>
-<meta name="claude:search" content="Radni obrazac za triage prodajni poziv: upisuješ ime leada, firmu i broj mobitela, a ispod se prikazuje skripta razgovora s poljem za odgovor ispod svakog pitanja. Pitanja, sekcije ili cijeli razgovor kopiraju se jednim klikom za CRM. Crna pozadina sa zlatnim sjajem, naslov sa zlatnim kurzivom i krem kartice sa skriptom. Sličan call scriptu ili discovery call obrascu.">
+<meta name="claude:search" content="Radni obrazac za triage prodajni poziv: upisuješ ime leada, firmu i broj mobitela, a ispod se prikazuje skripta razgovora s poljem za odgovor ispod svakog pitanja. Pitanja, sekcije ili cijeli razgovor kopiraju se jednim klikom za CRM, a zaseban pregled čuva sve leadove s odgovorima, s pretragom i izvozom u tablicu. Crna pozadina sa zlatnim sjajem, naslov sa zlatnim kurzivom i krem kartice sa skriptom. Sličan call scriptu ili discovery call obrascu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,39 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
 .modal .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 .opt input{width:20px;height:20px;accent-color:var(--gold)}
+.tabs{display:inline-flex;background:var(--black2);border:1px solid var(--bline);border-radius:999px;padding:4px;gap:4px}
+.tabs button{border:0;background:transparent;color:var(--od2);min-height:38px;padding:0 16px}
+.tabs button[aria-pressed=true]{background:var(--ggrad);color:var(--ink)}
+.acts{display:flex;gap:8px;align-items:center;flex:1 1 320px;flex-wrap:wrap}
+#leadsView{padding:28px 16px 60px}
+.lhead{text-align:center;margin-bottom:22px}
+.lhead h1{font-size:clamp(34px,6vw,50px);color:#fff}
+.lhead h1 em,header h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:0;background:linear-gradient(100deg,#b0882a 0%,#e8c96f 30%,#fff4cc 45%,#e8c96f 60%,#b0882a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.lhead p{color:var(--od2);margin:10px 0 0;font-size:15px}
+.ltools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:10px}
+@media(max-width:560px){.ltools{grid-template-columns:minmax(0,1fr)}}
+.lcount{color:var(--od3);font-size:13px;margin:10px 4px}
+.lc{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:20px;margin-bottom:10px;overflow:hidden}
+.lc summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;min-height:56px}
+.lc summary::-webkit-details-marker{display:none}
+.lc[open] summary{border-bottom:1px solid var(--line)}
+.lm{font-size:16px}.lm b{font-weight:700}
+.ls{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.st{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--cream);color:var(--gdeep);border:1px solid rgba(185,145,47,.35)}
+.st.ok{background:#e7f4ea;color:#1f6b35;border-color:#b9dec3}.st.dq{background:#f6e6e3;color:#8a2c1f;border-color:#e6c3bd}.st.wait{background:#eef0f5;color:#3d4658;border-color:#d3d8e2}
+.lb{padding:14px 18px 18px}
+.la{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cp.del{color:#8a2c1f}
+.lb h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:17px;margin:18px 0 6px}
+.lq{border-top:1px solid var(--line);padding:8px 0}
+.lq span{font-size:13px;color:var(--muted);font-weight:600}
+.lq p{margin:2px 0 0;white-space:pre-wrap}
+.lq i{color:var(--od3)}
+.lb pre{font:inherit;white-space:pre-wrap;margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.empty{text-align:center;color:var(--od2);background:var(--black2);border:1px dashed var(--bline);border-radius:20px;padding:32px 20px}
+.xport{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.ghostlbl{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--bline);border-radius:999px;color:var(--od2);cursor:pointer;margin:0;font-size:16px}
+.ghostlbl:focus-within{outline:2px solid var(--gpale)}
 </style>
 </head>
 <body>
@@ -106,16 +139,43 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
 
 <div class="sticky">
  <div class="wrap">
-  <div class="who" id="who">Novi lead</div>
-  <button type="button" class="pri" id="copyAll">Kopiraj sve za CRM</button>
-  <button type="button" class="ghost" id="reset">Novi lead</button>
+  <div class="tabs" role="group" aria-label="Pogled">
+   <button type="button" id="tabCall" aria-pressed="true">Poziv</button>
+   <button type="button" id="tabLeads" aria-pressed="false">Svi leadovi (0)</button>
+  </div>
+  <div class="acts" id="callActions">
+   <div class="who" id="who">Novi lead</div>
+   <button type="button" class="pri" id="copyAll">Kopiraj sve za CRM</button>
+   <button type="button" class="ghost" id="reset">Novi lead</button>
+  </div>
  </div>
 </div>
 
 <main class="wrap" id="main"></main>
 
+<div class="wrap hide" id="leadsView">
+ <div class="lhead">
+  <div class="pill">Spremljeno u ovom pregledniku</div>
+  <h1>Svi <em>leadovi</em></h1>
+  <p>Svaki lead se sprema sam dok pišeš. Klikni na lead da vidiš sve odgovore.</p>
+ </div>
+ <div class="ltools">
+  <input id="lq" type="search" placeholder="Pretraži ime, firmu, broj ili odgovor…" aria-label="Pretraži leadove">
+  <select id="lf" aria-label="Filtriraj po statusu"><option value="">Svi statusi</option><option>Demo bukiran</option><option>Već bukirao, kvalificiran</option><option>DQ</option><option>Nazvati ponovno</option><option>Nije se javio</option></select>
+ </div>
+ <div class="lcount" id="lCount"></div>
+ <div id="lList"></div>
+ <div class="xport">
+  <button type="button" class="ghost" id="xCsv">Preuzmi tablicu (CSV)</button>
+  <button type="button" class="ghost" id="xCopy">Kopiraj tablicu</button>
+  <button type="button" class="ghost" id="xJson">Sigurnosna kopija</button>
+  <label class="ghostlbl" for="xFile">Vrati iz kopije<input type="file" id="xFile" accept=".json,application/json" hidden></label>
+ </div>
+</div>
+
+
 <div id="toast" role="status" aria-live="polite"></div>
-<div class="modal hide" id="confirm"><div><p>Obrisati sve odgovore i krenuti s novim leadom? Postavke skripte ostaju.</p><div class="row"><button type="button" id="cNo">Odustani</button><button type="button" class="pri" id="cYes">Obriši</button></div></div></div>
+<div class="modal hide" id="confirm"><div><p id="confirmTxt">Obrisati lead?</p><div class="row"><button type="button" id="cNo">Odustani</button><button type="button" class="pri" id="cYes">Obriši</button></div></div></div>
 
 <script>
 {
@@ -199,53 +259,83 @@ document.getElementById('main').innerHTML=`
 </section>`;
 
 const $=i=>document.getElementById(i);
-const val=i=>($(i)?.value||'').trim();
-const fmtDate=()=>{const v=val('oDate');if(!v)return'';const [y,m,dd]=v.split('-');return `${dd}.${m}.${y}.`};
-const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const DRAFT='triage-draft-v1',SET='triage-settings-v1',LEADS='triage-leads-v1';
+const FIELDS=['lName','lFirm','lPhone','oStatus','oDate','oTime','oNotes',...ALLQ.map(q=>q[0])];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 // min date = sutra (lokalno)
-const t=new Date();t.setDate(t.getDate()+1);
-$('oDate').min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const tm=new Date();tm.setDate(tm.getDate()+1);
+$('oDate').min=`${tm.getFullYear()}-${String(tm.getMonth()+1).padStart(2,'0')}-${String(tm.getDate()).padStart(2,'0')}`;
 
-let mode='A';
-const setMode=m=>{mode=m;$('modeA').setAttribute('aria-pressed',m==='A');$('modeB').setAttribute('aria-pressed',m==='B');$('openA').classList.toggle('hide',m!=='A');$('openB').classList.toggle('hide',m!=='B');$('bookSec').classList.toggle('hide',m!=='B');save()};
+let mode='A',curId=null,created=null;
+let leads=LS.get(LEADS,[]);if(!Array.isArray(leads))leads=[];
+
+// trenutni lead iz forme
+const cur=()=>{const o={id:curId,created,mode,nurture:$('oNurture').checked};FIELDS.forEach(f=>o[f]=$(f).value.trim());return o};
+const hasData=o=>FIELDS.some(f=>o[f]&&f!=='oStatus')||o.oStatus;
+
+// tekst (radi i za spremljene leadove)
+const fmtDate=v=>{if(!v)return'';const [y,m,dd]=v.split('-');return `${dd}.${m}.${y}.`};
+const termin=o=>[fmtDate(o.oDate),o.oTime].filter(Boolean).join(' u ');
+const qa=(o,[id,t])=>`${t}\n→ ${o[id]||'—'}`;
+const list=(o,arr,skip)=>arr.filter(q=>!skip||o[q[0]]).map(q=>qa(o,q)).join('\n\n');
+const leadTxt=o=>[`Ime: ${o.lName||'—'}`,`Firma: ${o.lFirm||'—'}`,`Mobitel: ${o.lPhone||'—'}`].join('\n');
+const outTxt=o=>[
+ `Demo: ${o.mode==='A'?'lead ga je sam bukirao prije poziva':'bukiran na ovom pozivu'}`,
+ `Termin demoa (Zoom s Markom): ${termin(o)||'—'}`,
+ `Status: ${o.oStatus||'—'}`,
+ `Nurture link poslan: ${o.nurture?'da':'ne'}`,
+ `Bilješke: ${o.oNotes||'—'}`
+].join('\n');
+const skipOn=()=>$('oSkip').checked;
+const SECS={qual:o=>`KVALIFIKACIJA\n\n${list(o,QUAL,skipOn())}`,vid:o=>`PITANJA ZA AI VIDEO\n\n${list(o,VID,skipOn())}`,out:o=>`BUKIRANJE I ISHOD POZIVA\n${outTxt(o)}`};
+const dLabel=ts=>new Date(ts||Date.now()).toLocaleDateString('hr-HR');
+const allTxt=o=>[`TRIAGE POZIV (${dLabel(o.created)})`,leadTxt(o),SECS.qual(o),SECS.vid(o),SECS.out(o)].join('\n\n');
+
+// spremanje
+function save(){
+ const o=cur();
+ LS.set(DRAFT,{...o,skip:$('oSkip').checked});
+ LS.set(SET,{sFirm:$('sFirm').value,sPromise:$('sPromise').value});
+ if(hasData(o)){
+  if(!curId){curId=newId();created=Date.now();o.id=curId;o.created=created}
+  o.updated=Date.now();
+  const i=leads.findIndex(l=>l.id===curId);
+  if(i<0)leads.unshift(o);else leads[i]=o;
+  LS.set(LEADS,leads);
+ }
+ tabCount();
+}
+const setMode=(m,noSave)=>{mode=m;$('modeA').setAttribute('aria-pressed',m==='A');$('modeB').setAttribute('aria-pressed',m==='B');$('openA').classList.toggle('hide',m!=='A');$('openB').classList.toggle('hide',m!=='B');$('bookSec').classList.toggle('hide',m!=='B');if(!noSave)save()};
 $('modeA').onclick=()=>setMode('A');$('modeB').onclick=()=>setMode('B');
 
 const fill=(cls,v,ph)=>document.querySelectorAll('.'+cls).forEach(e=>{e.textContent=v||ph;e.classList.toggle('ph',!v)});
 const refresh=()=>{
- fill('nm',val('lName'),'[Ime]');fill('nf',val('sFirm'),'[ime firme]');fill('ob',val('sPromise'),'[obećanje iz oglasa]');fill('dt',[fmtDate(),val('oTime')].filter(Boolean).join(' u '),'[dan/vrijeme]');
- const n=ALLQ.filter(([id])=>val(id)).length,nm=val('lName'),fm=val('lFirm');
- $('who').innerHTML='';
- $('who').append(document.createTextNode(nm||fm?[nm,fm].filter(Boolean).join(' · '):'Novi lead'));
+ const o=cur();
+ fill('nm',o.lName,'[Ime]');fill('nf',$('sFirm').value.trim(),'[ime firme]');fill('ob',$('sPromise').value.trim(),'[obećanje iz oglasa]');fill('dt',termin(o),'[dan/vrijeme]');
+ const n=ALLQ.filter(([id])=>o[id]).length;
+ $('who').textContent=o.lName||o.lFirm?[o.lName,o.lFirm].filter(Boolean).join(' · '):'Novi lead';
  const s=document.createElement('small');s.textContent=`${n}/${ALLQ.length} odgovoreno`;$('who').append(s);
 };
+const load=o=>{
+ curId=o.id||null;created=o.created||null;
+ FIELDS.forEach(f=>$(f).value=o[f]||'');$('oNurture').checked=!!o.nurture;
+ setMode(o.mode||'A',true);refresh();
+};
 
-const DRAFT='triage-draft-v1',SET='triage-settings-v1';
-const fields=['lName','lFirm','lPhone','oStatus','oDate','oTime','oNotes',...ALLQ.map(q=>q[0])];
-function save(){const d={mode,nurture:$('oNurture').checked,skip:$('oSkip').checked};fields.forEach(f=>d[f]=$(f).value);LS.set(DRAFT,d);LS.set(SET,{sFirm:$('sFirm').value,sPromise:$('sPromise').value})}
-const d=LS.get(DRAFT),st=LS.get(SET);
-fields.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});
-if(d.nurture!=null)$('oNurture').checked=d.nurture;if(d.skip!=null)$('oSkip').checked=d.skip;
+// početno stanje
+const st=LS.get(SET,{}),dr=LS.get(DRAFT,{});
 if(st.sFirm)$('sFirm').value=st.sFirm;if(st.sPromise)$('sPromise').value=st.sPromise;
-setMode(d.mode||'A');refresh();
-document.addEventListener('input',()=>{refresh();save()});
-document.addEventListener('change',()=>{refresh();save()});
+if(dr.skip!=null)$('oSkip').checked=dr.skip;
+load(dr);
+const inCall=t=>t.closest&&(t.closest('header')||t.closest('#main'));
+document.addEventListener('input',e=>{if(inCall(e.target)){refresh();save()}});
+document.addEventListener('change',e=>{if(inCall(e.target)){refresh();save()}});
 
-// tekst za CRM
-const qa=([id,t])=>`${t}\n→ ${val(id)||'—'}`;
-const list=arr=>arr.filter(q=>!$('oSkip').checked||val(q[0])).map(qa).join('\n\n');
-const leadTxt=()=>[`Ime: ${val('lName')||'—'}`,`Firma: ${val('lFirm')||'—'}`,`Mobitel: ${val('lPhone')||'—'}`].join('\n');
-const outTxt=()=>[
- `Demo: ${mode==='A'?'lead ga je sam bukirao prije poziva':'bukiran na ovom pozivu'}`,
- `Termin demoa (Zoom s Markom): ${[fmtDate(),val('oTime')].filter(Boolean).join(' u ')||'—'}`,
- `Status: ${val('oStatus')||'—'}`,
- `Nurture link poslan: ${$('oNurture').checked?'da':'ne'}`,
- `Bilješke: ${val('oNotes')||'—'}`
-].join('\n');
-const SECS={qual:()=>`KVALIFIKACIJA\n\n${list(QUAL)}`,vid:()=>`PITANJA ZA AI VIDEO\n\n${list(VID)}`,out:()=>`BUKIRANJE I ISHOD POZIVA\n${outTxt()}`};
-const allTxt=()=>[`TRIAGE POZIV (${new Date().toLocaleDateString('hr-HR')})`,leadTxt(),SECS.qual(),SECS.vid(),SECS.out()].join('\n\n');
-
-const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)};
+// kopiranje
+const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 async function copy(txt,btn){
  let ok=false;
  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
@@ -255,16 +345,69 @@ async function copy(txt,btn){
  toast(ok?'Kopirano':'Kopiranje nije uspjelo, označi tekst ručno');
  if(ok&&btn){const o=btn.textContent;btn.textContent='Kopirano ✓';btn.classList.add('done');setTimeout(()=>{btn.textContent=o;btn.classList.remove('done')},1400)}
 }
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.q){const q=ALLQ.find(x=>x[0]===b.dataset.q);copy(qa(q),b)}
- else if(b.dataset.s)copy(SECS[b.dataset.s](),b);
+$('copyAll').onclick=e=>copy(allTxt(cur()),e.currentTarget);
+$('reset').onclick=()=>{save();const had=hasData(cur());load({});LS.set(DRAFT,{skip:$('oSkip').checked});window.scrollTo(0,0);$('lName').focus();if(had)toast('Prethodni lead je spremljen u Svi leadovi')};
+
+// pregled leadova
+const statusCls=s=>({'Demo bukiran':'ok','Već bukirao, kvalificiran':'ok','DQ':'dq','Nazvati ponovno':'wait','Nije se javio':'wait'}[s]||'');
+function tabCount(){$('tabLeads').textContent=`Svi leadovi (${leads.length})`}
+function renderLeads(){
+ const q=$('lq').value.trim().toLowerCase(),fs=$('lf').value;
+ const rows=leads.filter(l=>(!fs||l.oStatus===fs)&&(!q||[l.lName,l.lFirm,l.lPhone,l.oNotes,...ALLQ.map(x=>l[x[0]])].join(' ').toLowerCase().includes(q)));
+ $('lCount').textContent=leads.length?`${rows.length} od ${leads.length}`:'';
+ $('lList').innerHTML=rows.length?rows.map(l=>{
+  const n=ALLQ.filter(([id])=>l[id]).length,tr=termin(l);
+  return `<details class="lc" data-id="${esc(l.id)}">
+  <summary><div class="lm"><b>${esc(l.lName||'Bez imena')}</b>${l.lFirm?` · ${esc(l.lFirm)}`:''}<span class="ls">${esc(l.lPhone||'')}${l.lPhone?' · ':''}${dLabel(l.created)}${tr?` · demo ${esc(tr)}`:''} · ${n}/${ALLQ.length} odgovoreno</span></div>${l.oStatus?`<span class="st ${statusCls(l.oStatus)}">${esc(l.oStatus)}</span>`:''}</summary>
+  <div class="lb">
+   <div class="la"><button type="button" class="cp" data-act="copy">Kopiraj za CRM</button><button type="button" class="cp" data-act="open">Otvori u pozivu</button><button type="button" class="cp del" data-act="del">Obriši</button></div>
+   ${[['Kvalifikacija',QUAL],['Pitanja za AI video',VID]].map(([h,arr])=>`<h3>${h}</h3>${arr.map(([id,t])=>`<div class="lq"><span>${esc(t)}</span><p>${l[id]?esc(l[id]):'<i>—</i>'}</p></div>`).join('')}`).join('')}
+   <h3>Bukiranje i ishod</h3><pre>${esc(outTxt(l))}</pre>
+  </div></details>`}).join(''):`<p class="empty">${leads.length?'Nijedan lead ne odgovara pretrazi.':'Još nema spremljenih leadova. Čim na pozivu upišeš ime ili prvi odgovor, lead se sam sprema ovdje.'}</p>`;
+}
+$('lq').oninput=renderLeads;$('lf').onchange=renderLeads;
+let delId=null;
+$('lList').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');if(!b)return;
+ const id=b.closest('.lc').dataset.id,l=leads.find(x=>x.id===id);if(!l)return;
+ if(b.dataset.act==='copy')copy(allTxt(l),b);
+ else if(b.dataset.act==='open'){save();load(l);LS.set(DRAFT,{...cur(),skip:$('oSkip').checked});location.hash='';show('call');window.scrollTo(0,0)}
+ else if(b.dataset.act==='del'){delId=id;$('confirmTxt').textContent=`Obrisati lead „${l.lName||l.lFirm||'Bez imena'}” iz pregleda? Ovo se ne može vratiti.`;$('confirm').classList.remove('hide');$('cNo').focus()}
 });
-$('copyAll').onclick=e=>copy(allTxt(),e.currentTarget);
-$('reset').onclick=()=>{$('confirm').classList.remove('hide');$('cNo').focus()};
-$('cNo').onclick=()=>$('confirm').classList.add('hide');
-$('cYes').onclick=()=>{fields.forEach(f=>$(f).value='');$('oNurture').checked=false;$('confirm').classList.add('hide');setMode('A');refresh();save();window.scrollTo(0,0);$('lName').focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('confirm').classList.add('hide')});
+$('cNo').onclick=()=>{$('confirm').classList.add('hide');delId=null};
+$('cYes').onclick=()=>{leads=leads.filter(l=>l.id!==delId);LS.set(LEADS,leads);if(delId===curId){curId=null;created=null}$('confirm').classList.add('hide');delId=null;tabCount();renderLeads();toast('Lead obrisan')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('cNo').click()});
+
+// izvoz / uvoz
+const dl=(name,txt,type)=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();return true}catch(e){return false}};
+const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+const toCsv=()=>{
+ const H=['Datum','Ime','Firma','Mobitel','Status','Demo bukirao sam','Termin demoa','Nurture poslan',...ALLQ.map(q=>q[1]),'Bilješke'];
+ const R=leads.map(l=>[dLabel(l.created),l.lName,l.lFirm,l.lPhone,l.oStatus,l.mode==='A'?'da':'ne',termin(l),l.nurture?'da':'ne',...ALLQ.map(q=>l[q[0]]),l.oNotes]);
+ return '\ufeff'+[H,...R].map(r=>r.map(csvCell).join(';')).join('\r\n');
+};
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('xCsv').onclick=e=>{if(!leads.length)return toast('Nema leadova za izvoz');if(!dl(`leadovi-${stamp()}.csv`,toCsv(),'text/csv;charset=utf-8'))copy(toCsv(),e.currentTarget)};
+$('xCopy').onclick=e=>{if(!leads.length)return toast('Nema leadova');copy(toCsv().slice(1).replace(/;/g,'\t'),e.currentTarget)};
+$('xJson').onclick=e=>{if(!dl(`triage-backup-${stamp()}.json`,JSON.stringify(leads,null,1),'application/json'))copy(JSON.stringify(leads),e.currentTarget)};
+$('xFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;let n=0;arr.forEach(l=>{if(l&&l.id&&!leads.some(x=>x.id===l.id)){leads.push(l);n++}});leads.sort((a,b)=>(b.created||0)-(a.created||0));LS.set(LEADS,leads);tabCount();renderLeads();toast(`Uvezeno ${n} novih leadova`)}catch(err){toast('Datoteka nije ispravna sigurnosna kopija')}
+ e.target.value='';
+};
+
+// prebacivanje pogleda
+function show(v){
+ const L=v==='leads';
+ document.querySelector('header').classList.toggle('hide',L);$('main').classList.toggle('hide',L);$('leadsView').classList.toggle('hide',!L);
+ $('callActions').classList.toggle('hide',L);
+ $('tabCall').setAttribute('aria-pressed',!L);$('tabLeads').setAttribute('aria-pressed',L);
+ if(L)renderLeads();
+}
+$('tabCall').onclick=()=>{location.hash='';show('call')};
+$('tabLeads').onclick=()=>{save();location.hash='leadovi';show('leads');window.scrollTo(0,0)};
+addEventListener('hashchange',()=>show(location.hash==='#leadovi'?'leads':'call'));
+tabCount();show(location.hash==='#leadovi'?'leads':'call');
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

@@ -4,47 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Triage poziv</title>
-<meta name="claude:search" content="Radni obrazac za triage prodajni poziv: upisuješ ime leada, firmu i broj mobitela, a ispod se prikazuje skripta razgovora s poljem za odgovor ispod svakog pitanja. Svako pitanje s odgovorom, svaka sekcija ili cijeli razgovor kopiraju se jednim klikom za lijepljenje u CRM. Plavi gornji pojas s podacima o leadu, bijele kartice sa skriptom i narančasti gumbi za kopiranje. Sličan call scriptu ili discovery call obrascu.">
+<meta name="claude:search" content="Radni obrazac za triage prodajni poziv: upisuješ ime leada, firmu i broj mobitela, a ispod se prikazuje skripta razgovora s poljem za odgovor ispod svakog pitanja. Pitanja, sekcije ili cijeli razgovor kopiraju se jednim klikom za CRM. Crna pozadina sa zlatnim sjajem, naslov sa zlatnim kurzivom i krem kartice sa skriptom. Sličan call scriptu ili discovery call obrascu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#f3f7fa,#0b1726);--card:light-dark(#fff,#12233a);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#4d6177,#9db2c6);--line:light-dark(#d7e2ea,#25405e);--acc:#ff7a1a;--band:light-dark(#4fb3e8,#123a5c);--say:light-dark(#eaf5fc,#0f2c47)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--ink:#0e0e10;--ink2:#2c2c31;--muted:#64646d;--line:#ece6d8;--soft:#fbf9f4;--cream:#f7f1e1;--gold:#b9912f;--gdeep:#7a5e18;--gpale:#f0d98a;--ggrad:linear-gradient(135deg,#b0882a 0%,#f0d98a 42%,#c99b32 100%);--black:#0b0b0c;--black2:#141416;--bline:#26262a;--od2:#b4b4bc;--od3:#7c7c86;--display:"Inter Tight",Inter,system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+body{margin:0;background:var(--black);color:#f4f4f5;font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;letter-spacing:-.03em}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px}
-button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-input,textarea,select{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:#fff;color:var(--ink);transition:transform .15s var(--e,ease),box-shadow .15s}
+button:hover{transform:translateY(-1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gpale);outline-offset:2px}
+button.pri{background:var(--ggrad);border:0;color:var(--ink);font-weight:700;box-shadow:0 6px 24px rgba(201,155,50,.25)}
+button.ghost{background:transparent;color:var(--od2);border-color:var(--bline)}
+input,textarea,select{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
 textarea{resize:vertical;min-height:64px}
-label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--black);border-bottom:1px solid var(--bline);padding:14px 0;text-align:center;font-family:var(--display);font-weight:800;letter-spacing:.32em;font-size:14px}
+header{background:radial-gradient(ellipse 80% 100% at 50% 0%,rgba(201,155,50,.42),rgba(122,94,24,.14) 45%,transparent 75%),var(--black);padding:28px 0 32px;text-align:center}
+.pill{display:inline-block;font-size:13.5px;font-weight:600;color:var(--gpale);background:rgba(240,217,138,.06);border:1px solid rgba(240,217,138,.26);border-radius:999px;padding:6px 16px;margin-bottom:16px}
+header h1{font-size:clamp(36px,7vw,56px);color:#fff}
+header h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:0;background:linear-gradient(100deg,#b0882a 0%,#e8c96f 30%,#fff4cc 45%,#e8c96f 60%,#b0882a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+header p{margin:10px auto 22px;font-size:15px;color:var(--od2);max-width:520px}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;text-align:left}
+.lead label,.set label{color:var(--od2)}
+.lead input,.set input{background:var(--black2);border-color:var(--bline);color:#fff}
+.lead input::placeholder,.set input::placeholder{color:var(--od3)}
+.lead input:focus,.set input:focus{border-color:var(--gold)}
+.bar{display:flex;justify-content:center;margin-top:18px}
+.seg{display:inline-flex;background:var(--black2);border:1px solid var(--bline);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap;justify-content:center}
+.seg button{border:0;background:transparent;color:var(--od2);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ggrad);color:var(--ink)}
+header details{margin-top:16px;font-size:14px;text-align:left;color:var(--od2)}
+header summary{cursor:pointer;font-weight:600;min-height:32px;text-align:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+
+.sticky{position:sticky;top:0;z-index:5;background:rgba(11,11,12,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bline)}
+.sticky .wrap{display:flex;gap:8px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.sticky .who{flex:1 1 160px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.sticky .who small{font-weight:500;color:var(--gpale);margin-left:8px}
+main{padding:24px 0 60px}
+section{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sh h2{font-size:24px}
+.say{background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:16px;padding:14px 16px;margin:0 0 12px;color:var(--ink2)}
+.say p{margin:0 0 8px}.say p:last-child{margin:0}
+.note{color:var(--muted);font-size:14px;font-style:italic;margin:0 0 12px}
+.ph{background:var(--cream);color:var(--gdeep);border-radius:6px;padding:0 4px;font-weight:600}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0}
+.qh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.qh label{font-size:16px;margin:0}
+.qh label .hint{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.key{font-size:12px;font-weight:600;color:var(--gdeep);background:var(--cream);border:1px solid rgba(185,145,47,.35);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.cp{min-height:36px;padding:0 14px;font-size:13px;flex:none;color:var(--ink2)}
+.cp.done{color:var(--gdeep);border-color:var(--gold);background:var(--cream)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(90px);background:var(--black2);color:var(--gpale);border:1px solid rgba(240,217,138,.4);padding:10px 20px;border-radius:999px;font-weight:600;transition:transform .2s;z-index:20}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:30;padding:16px}
+.modal>div{background:var(--soft);color:var(--ink);border-radius:24px;padding:22px;max-width:380px}
+.modal p{margin:0 0 16px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.opt input{width:20px;height:20px;accent-color:var(--gold)}
 </style>
 </head>
 <body>
 
-<style>
-header{background:var(--band);color:#10223a;padding:24px 0 28px}
-:root[data-theme=dark] header{color:#e8f1f8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header{color:#e8f1f8}}
-header h1{font-size:clamp(32px,6vw,48px)}
-header p{margin:6px 0 18px;font-size:15px;opacity:.85}
-.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
-.lead input{border-color:transparent;font-weight:500}
-.lead label{color:inherit}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
-.seg{display:inline-flex;background:rgba(255,255,255,.35);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;color:inherit;min-height:40px}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
-header details{margin-top:14px;font-size:14px}
-header summary{cursor:pointer;font-weight:600;min-height:32px}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
-</style>
+<div class="top">TRIAGE</div>
 <header>
  <div class="wrap">
-  <h1>Triage poziv</h1>
+  <div class="pill">Skripta za prvi poziv s leadom</div>
+  <h1>Triage <em>poziv</em></h1>
   <p>Nazovi 5–10 min nakon forme. Uključi Pocket snimač prije početka razgovora.</p>
   <div class="lead">
    <div><label for="lName">Ime leada</label><input id="lName" autocomplete="off" placeholder="npr. Ivan"></div>
@@ -67,43 +104,11 @@ header summary{cursor:pointer;font-weight:600;min-height:32px}
  </div>
 </header>
 
-<style>
-.sticky{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.sticky .wrap{display:flex;gap:8px;align-items:center;padding-block:8px;flex-wrap:wrap}
-.sticky .who{flex:1 1 160px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sticky .who small{font-weight:400;color:var(--mut);margin-left:6px}
-main{padding:20px 0 60px}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.sh h2{font-size:24px}
-.say{background:var(--say);border-left:4px solid var(--sky);border-radius:0 10px 10px 0;padding:12px 14px;margin:0 0 12px}
-.say p{margin:0 0 8px}.say p:last-child{margin:0}
-.note{color:var(--mut);font-size:14px;font-style:italic;margin:0 0 12px}
-.ph{background:light-dark(#fff1e6,#3a2410);border-radius:4px;padding:0 3px;font-weight:600}
-.q{border-top:1px solid var(--line);padding:14px 0}
-.q:first-of-type{border-top:0}
-.qh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
-.qh label{font-size:16px;margin:0}
-.qh label .hint{display:block;font-weight:400;color:var(--mut);font-size:14px}
-.key{font-size:12px;font-weight:600;color:#fff;background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-.cp{min-height:36px;padding:0 10px;font-size:13px;flex:none;color:var(--mut)}
-.cp.done{color:var(--acc);border-color:var(--acc)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#10223a;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;transition:transform .2s;z-index:20}
-#toast.on{transform:translateX(-50%) translateY(0)}
-.hide{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(10,20,35,.5);display:grid;place-items:center;z-index:30;padding:16px}
-.modal div{background:var(--card);border-radius:16px;padding:20px;max-width:380px}
-.modal p{margin:0 0 16px}
-.modal .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
-.opt input{width:20px;height:20px}
-</style>
 <div class="sticky">
  <div class="wrap">
   <div class="who" id="who">Novi lead</div>
   <button type="button" class="pri" id="copyAll">Kopiraj sve za CRM</button>
-  <button type="button" id="reset">Novi lead</button>
+  <button type="button" class="ghost" id="reset">Novi lead</button>
  </div>
 </div>
 

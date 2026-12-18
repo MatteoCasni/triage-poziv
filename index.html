@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triage poziv</title>
+<meta name="claude:search" content="Radni obrazac za triage prodajni poziv: upisuješ ime leada, firmu i broj mobitela, a ispod se prikazuje skripta razgovora s poljem za odgovor ispod svakog pitanja. Svako pitanje s odgovorom, svaka sekcija ili cijeli razgovor kopiraju se jednim klikom za lijepljenje u CRM. Plavi gornji pojas s podacima o leadu, bijele kartice sa skriptom i narančasti gumbi za kopiranje. Sličan call scriptu ili discovery call obrascu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#f3f7fa,#0b1726);--card:light-dark(#fff,#12233a);--ink:light-dark(#10223a,#e8f1f8);--mut:light-dark(#4d6177,#9db2c6);--line:light-dark(#d7e2ea,#25405e);--acc:#ff7a1a;--band:light-dark(#4fb3e8,#123a5c);--say:light-dark(#eaf5fc,#0f2c47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+input,textarea,select{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink)}
+textarea{resize:vertical;min-height:64px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#10223a;padding:24px 0 28px}
+:root[data-theme=dark] header{color:#e8f1f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header{color:#e8f1f8}}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:6px 0 18px;font-size:15px;opacity:.85}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.lead input{border-color:transparent;font-weight:500}
+.lead label{color:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.seg{display:inline-flex;background:rgba(255,255,255,.35);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:inherit;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
+header details{margin-top:14px;font-size:14px}
+header summary{cursor:pointer;font-weight:600;min-height:32px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+</style>
+<header>
+ <div class="wrap">
+  <h1>Triage poziv</h1>
+  <p>Nazovi 5–10 min nakon forme. Uključi Pocket snimač prije početka razgovora.</p>
+  <div class="lead">
+   <div><label for="lName">Ime leada</label><input id="lName" autocomplete="off" placeholder="npr. Ivan"></div>
+   <div><label for="lFirm">Ime firme</label><input id="lFirm" autocomplete="off" placeholder="npr. Horvat Gradnja d.o.o."></div>
+   <div><label for="lPhone">Broj mobitela</label><input id="lPhone" type="tel" autocomplete="off" placeholder="+385 9x xxx xxxx"></div>
+  </div>
+  <div class="bar">
+   <div class="seg" role="group" aria-label="Je li bukirao demo">
+    <button type="button" id="modeA" aria-pressed="true">Već je bukirao demo</button>
+    <button type="button" id="modeB" aria-pressed="false">Nije bukirao</button>
+   </div>
+  </div>
+  <details>
+   <summary>Postavke skripte (pamte se)</summary>
+   <div class="set">
+    <div><label for="sFirm">Naša firma</label><input id="sFirm" autocomplete="off" placeholder="ime vaše firme"></div>
+    <div><label for="sPromise">Obećanje iz oglasa</label><input id="sPromise" autocomplete="off" placeholder="npr. besplatnu analizu marketinga"></div>
+   </div>
+  </details>
+ </div>
+</header>
+
+<style>
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.sticky .wrap{display:flex;gap:8px;align-items:center;padding-block:8px;flex-wrap:wrap}
+.sticky .who{flex:1 1 160px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sticky .who small{font-weight:400;color:var(--mut);margin-left:6px}
+main{padding:20px 0 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sh h2{font-size:24px}
+.say{background:var(--say);border-left:4px solid var(--sky);border-radius:0 10px 10px 0;padding:12px 14px;margin:0 0 12px}
+.say p{margin:0 0 8px}.say p:last-child{margin:0}
+.note{color:var(--mut);font-size:14px;font-style:italic;margin:0 0 12px}
+.ph{background:light-dark(#fff1e6,#3a2410);border-radius:4px;padding:0 3px;font-weight:600}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0}
+.qh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.qh label{font-size:16px;margin:0}
+.qh label .hint{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.key{font-size:12px;font-weight:600;color:#fff;background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.cp{min-height:36px;padding:0 10px;font-size:13px;flex:none;color:var(--mut)}
+.cp.done{color:var(--acc);border-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#10223a;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;transition:transform .2s;z-index:20}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.5);display:grid;place-items:center;z-index:30;padding:16px}
+.modal div{background:var(--card);border-radius:16px;padding:20px;max-width:380px}
+.modal p{margin:0 0 16px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.opt input{width:20px;height:20px}
+</style>
+<div class="sticky">
+ <div class="wrap">
+  <div class="who" id="who">Novi lead</div>
+  <button type="button" class="pri" id="copyAll">Kopiraj sve za CRM</button>
+  <button type="button" id="reset">Novi lead</button>
+ </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal hide" id="confirm"><div><p>Obrisati sve odgovore i krenuti s novim leadom? Postavke skripte ostaju.</p><div class="row"><button type="button" id="cNo">Odustani</button><button type="button" class="pri" id="cYes">Obriši</button></div></div></div>
+
+<script>
+{
+const N='<span class="ph nm">[Ime]</span>',F='<span class="ph nf">[ime firme]</span>',O='<span class="ph ob">[obećanje iz oglasa]</span>';
+const QUAL=[
+ ['k1','Čime se bavi tvoj biznis i gdje se nalaziš?'],
+ ['k2','Kako trenutno dolaziš do klijenata: preporuke, oglasi, nešto treće?'],
+ ['k3','Koliko trenutno novih klijenata/poslova radiš mjesečno, otprilike?'],
+ ['k4','Kakav ti je kalendar trenutno: imaš li dovoljno posla ili ima praznog prostora?'],
+ ['k5','Kolika je otprilike cijena jednog završenog posla/projekta?'],
+ ['k6','Ako vidiš da ovo ima smisla, jesi li spreman krenuti ulagati u rast već ovaj mjesec?']
+];
+const VID=[
+ ['v1','Jesi li već probao bilo koji oblik marketinga?','Ako "da": I kako je to bilo?'],
+ ['v2','Koju uslugu ili proizvod bi stavio kao fokus prvog videa?','To može biti neka vaša najprofitabilnija usluga/proizvod.'],
+ ['v3','Tko ti je idealan klijent (tip osobe ili firme, dob, lokacija)?'],
+ ['v4','Koji problem ima klijent prije nego dođe k tebi?','',1],
+ ['v5','Koji rezultat dobije nakon što radi s tobom?','',1],
+ ['v6','Zašto ljudi biraju tebe, a ne konkurenciju?','',1],
+ ['v7','Imaš li neku ponudu ili akciju koju bi istaknuo?'],
+ ['v8','Na kojem području radiš (grad, regija, cijela Hrvatska)?'],
+ ['v9','Kakav stil videa ti se sviđa: ozbiljan, energičan, emotivan?'],
+ ['v10','Imaš li logo i boje brenda?']
+];
+const ALLQ=[...QUAL,...VID];
+const qHtml=([id,t,h,k])=>`<div class="q"><div class="qh"><label for="${id}">${t}${k?'<span class="key">ključno</span>':''}${h?`<span class="hint">${h}</span>`:''}</label><button type="button" class="cp" data-q="${id}">Kopiraj</button></div><textarea id="${id}" rows="2" placeholder="Odgovor…"></textarea></div>`;
+const head=(t,sec)=>`<div class="sh"><h2>${t}</h2>${sec?`<button type="button" class="cp" data-s="${sec}">Kopiraj sekciju</button>`:''}</div>`;
+
+document.getElementById('main').innerHTML=`
+<section>${head('Otvaranje')}
+ <div class="say" id="openA"><p>Bok, je li ovo ${N}? Super, ovdje Matteo iz ${F}. Vidio sam da si upravo ispunio našu formu i zakazao poziv s našim timom. Ali prije poziva trebali bi samo saznati čime se tvoj biznis bavi, kako bi za tebe mogli pripremiti video i strategiju prije poziva. Imaš 5 minuta?</p></div>
+ <div id="openB" class="hide">
+  <div class="say"><p>Bok, je li ovo ${N}? Super, ovdje Matteo, zovem iz ${F}. Vidio sam da si upravo ispunio naš formular na Facebooku za ${O}, ali primijetio sam da još nisi stigao zakazati kratki poziv s našim timom.</p></div>
+  <p class="note">Pričekaj potvrdu: „Da, vidio sam”</p>
+  <div class="say"><p>Super. Oglas na koji si kliknuo govorio je o tome kako pomažemo vlasnicima biznisa da prestanu ovisiti o preporukama i dobiju predvidljiv priljev kvalificiranih upita svaki mjesec.</p></div>
+  <p class="note">Ako je zainteresiran pričati, idi na pitanja. Ako kaže da ne može sad, odmah idi na bukiranje i reci jasno da je Zoom poziv, inače misle da je običan telefonski poziv.</p>
+ </div>
+</section>
+
+<section>${head('Kvalifikacija','qual')}
+ <div class="say"><p>Super, prije nego uđem u detalje, volio bih dobiti brzu sliku gdje si trenutno, da vidimo ima li ovo uopće smisla za tvoj biznis.</p></div>
+ ${QUAL.map(qHtml).join('')}
+ <p class="note">Ovdje gradiš rapport i potvrđuješ da razumiješ gdje je. Ako nema budžet ili nije ICP: ljubazno završi i označi DQ u CRM-u.</p>
+</section>
+
+<section>${head('Pitanja za AI video','vid')}
+ <div class="say"><p>Super, sad ću te brzo pitati par stvari da možemo napraviti video koji je baš za tvoj biznis i koji ćeš vidjeti na pozivu s Markom.</p></div>
+ ${VID.map(qHtml).join('')}
+ <p class="note">Snimka poziva ide u transkript, Claude iz njega radi prompt za Higgsfield, gotov video se sprema u notes leada u CRM-u za Markov demo.</p>
+</section>
+
+<section>${head('Frame za Marka')}
+ <div class="say"><p>Inače bi sljedeći korak bio sa mnom, ali čim si ispunio formu na našoj stranici, bacili smo brzi pogled na tvoj biznis i stvarno nam se sviđa. S firmama poput tvoje imamo jako dobre rezultate, pa smo odlučili da odmah pričaš direktno s vlasnikom firme, s Markom.</p></div>
+</section>
+
+<section>${head('Ako pita za cijenu')}
+ <div class="say"><p>Što se tiče same cijene, još nemamo strategiju, tek je moramo složiti za tebe. Zato imamo poziv s Markom, da vidimo što točno tvom biznisu treba, jer nije svima ista stvar. Kao kad dođeš kod mehaničara i kažeš da ti je auto strgan: on prvo mora vidjeti je li motor, kvačilo ili kočnice, a to može biti 20 eura ili 7.000 eura. Ne kažem da će biti 7.000, nego da ćemo vidjeti možemo li uopće raditi zajedno, jer imamo puno upita i ne radimo sa svima. Više o tome konkretno na pozivu s Markom. Kako ti to zvuči?</p></div>
+</section>
+
+<section id="bookSec" class="hide">${head('Bukiranje')}
+ <div class="say"><p>Bi li bio otvoren za 20 do 30 minutni Zoom poziv sutra ili prekosutra s Markom, da ti prođe kroz to kako sve točno funkcionira i vidimo je li ovo pravi fit za tebe? Bi li ti odgovaralo <span class="ph dt">[dan/vrijeme]</span> ili je bolje kasnije tog dana?</p></div>
+ <p class="note">Demo uvijek najranije za sutra, nikad isti dan, jer treba vremena za izradu videa.</p>
+</section>
+
+<section>${head('Završetak i nurture')}
+ <div class="say"><p>Super, sad ću ti poslati poruku s potvrdom termina i link na kratki video i par primjera naših klijenata. Pogledaj to prije poziva da Marko može odmah prijeći na konkretno.</p></div>
+ <p class="note">Nakon poziva: pošalji link na nurture stranicu (WhatsApp/SMS) i upiši status i bilješke u CRM.</p>
+</section>
+
+<section>${head('Ishod poziva','out')}
+ <div class="grid2">
+  <div><label for="oStatus">Status</label><select id="oStatus"><option value="">Odaberi…</option><option>Demo bukiran</option><option>Već bukirao, kvalificiran</option><option>DQ</option><option>Nazvati ponovno</option><option>Nije se javio</option></select></div>
+  <div><label for="oDate">Datum demoa</label><input id="oDate" type="date"></div>
+  <div><label for="oTime">Vrijeme demoa</label><input id="oTime" type="time" step="900"></div>
+ </div>
+ <div style="margin-top:12px"><label for="oNotes">Dodatne bilješke</label><textarea id="oNotes" rows="3" placeholder="Sve ostalo što je spomenuo…"></textarea></div>
+ <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+  <label class="opt" for="oNurture" style="margin:0"><input type="checkbox" id="oNurture"> Nurture link poslan</label>
+  <label class="opt" for="oSkip" style="margin:0"><input type="checkbox" id="oSkip" checked> Kod kopiranja preskoči neodgovorena pitanja</label>
+ </div>
+</section>`;
+
+const $=i=>document.getElementById(i);
+const val=i=>($(i)?.value||'').trim();
+const fmtDate=()=>{const v=val('oDate');if(!v)return'';const [y,m,dd]=v.split('-');return `${dd}.${m}.${y}.`};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// min date = sutra (lokalno)
+const t=new Date();t.setDate(t.getDate()+1);
+$('oDate').min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+
+let mode='A';
+const setMode=m=>{mode=m;$('modeA').setAttribute('aria-pressed',m==='A');$('modeB').setAttribute('aria-pressed',m==='B');$('openA').classList.toggle('hide',m!=='A');$('openB').classList.toggle('hide',m!=='B');$('bookSec').classList.toggle('hide',m!=='B');save()};
+$('modeA').onclick=()=>setMode('A');$('modeB').onclick=()=>setMode('B');
+
+const fill=(cls,v,ph)=>document.querySelectorAll('.'+cls).forEach(e=>{e.textContent=v||ph;e.classList.toggle('ph',!v)});
+const refresh=()=>{
+ fill('nm',val('lName'),'[Ime]');fill('nf',val('sFirm'),'[ime firme]');fill('ob',val('sPromise'),'[obećanje iz oglasa]');fill('dt',[fmtDate(),val('oTime')].filter(Boolean).join(' u '),'[dan/vrijeme]');
+ const n=ALLQ.filter(([id])=>val(id)).length,nm=val('lName'),fm=val('lFirm');
+ $('who').innerHTML='';
+ $('who').append(document.createTextNode(nm||fm?[nm,fm].filter(Boolean).join(' · '):'Novi lead'));
+ const s=document.createElement('small');s.textContent=`${n}/${ALLQ.length} odgovoreno`;$('who').append(s);
+};
+
+const DRAFT='triage-draft-v1',SET='triage-settings-v1';
+const fields=['lName','lFirm','lPhone','oStatus','oDate','oTime','oNotes',...ALLQ.map(q=>q[0])];
+function save(){const d={mode,nurture:$('oNurture').checked,skip:$('oSkip').checked};fields.forEach(f=>d[f]=$(f).value);LS.set(DRAFT,d);LS.set(SET,{sFirm:$('sFirm').value,sPromise:$('sPromise').value})}
+const d=LS.get(DRAFT),st=LS.get(SET);
+fields.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});
+if(d.nurture!=null)$('oNurture').checked=d.nurture;if(d.skip!=null)$('oSkip').checked=d.skip;
+if(st.sFirm)$('sFirm').value=st.sFirm;if(st.sPromise)$('sPromise').value=st.sPromise;
+setMode(d.mode||'A');refresh();
+document.addEventListener('input',()=>{refresh();save()});
+document.addEventListener('change',()=>{refresh();save()});
+
+// tekst za CRM
+const qa=([id,t])=>`${t}\n→ ${val(id)||'—'}`;
+const list=arr=>arr.filter(q=>!$('oSkip').checked||val(q[0])).map(qa).join('\n\n');
+const leadTxt=()=>[`Ime: ${val('lName')||'—'}`,`Firma: ${val('lFirm')||'—'}`,`Mobitel: ${val('lPhone')||'—'}`].join('\n');
+const outTxt=()=>[
+ `Demo: ${mode==='A'?'lead ga je sam bukirao prije poziva':'bukiran na ovom pozivu'}`,
+ `Termin demoa (Zoom s Markom): ${[fmtDate(),val('oTime')].filter(Boolean).join(' u ')||'—'}`,
+ `Status: ${val('oStatus')||'—'}`,
+ `Nurture link poslan: ${$('oNurture').checked?'da':'ne'}`,
+ `Bilješke: ${val('oNotes')||'—'}`
+].join('\n');
+const SECS={qual:()=>`KVALIFIKACIJA\n\n${list(QUAL)}`,vid:()=>`PITANJA ZA AI VIDEO\n\n${list(VID)}`,out:()=>`BUKIRANJE I ISHOD POZIVA\n${outTxt()}`};
+const allTxt=()=>[`TRIAGE POZIV (${new Date().toLocaleDateString('hr-HR')})`,leadTxt(),SECS.qual(),SECS.vid(),SECS.out()].join('\n\n');
+
+const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)};
+async function copy(txt,btn){
+ let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.append(ta);ta.select();
+  try{ok=document.execCommand('copy')}catch(e2){}ta.remove();
+ }
+ toast(ok?'Kopirano':'Kopiranje nije uspjelo, označi tekst ručno');
+ if(ok&&btn){const o=btn.textContent;btn.textContent='Kopirano ✓';btn.classList.add('done');setTimeout(()=>{btn.textContent=o;btn.classList.remove('done')},1400)}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){const q=ALLQ.find(x=>x[0]===b.dataset.q);copy(qa(q),b)}
+ else if(b.dataset.s)copy(SECS[b.dataset.s](),b);
+});
+$('copyAll').onclick=e=>copy(allTxt(),e.currentTarget);
+$('reset').onclick=()=>{$('confirm').classList.remove('hide');$('cNo').focus()};
+$('cNo').onclick=()=>$('confirm').classList.add('hide');
+$('cYes').onclick=()=>{fields.forEach(f=>$(f).value='');$('oNurture').checked=false;$('confirm').classList.add('hide');setMode('A');refresh();save();window.scrollTo(0,0);$('lName').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('confirm').classList.add('hide')});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

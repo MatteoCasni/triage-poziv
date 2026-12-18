@@ -106,6 +106,19 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
 .xport{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}
 .ghostlbl{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--bline);border-radius:999px;color:var(--od2);cursor:pointer;margin:0;font-size:16px}
 .ghostlbl:focus-within{outline:2px solid var(--gpale)}
+.gate{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,155,50,.38),transparent 70%),var(--black);display:grid;place-items:center;padding:16px;overflow:auto}
+.gbox{width:100%;max-width:380px;text-align:center}
+.gbox h1{font-size:44px;color:#fff;margin-bottom:8px}
+.gbox h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:0;background:linear-gradient(100deg,#b0882a 0%,#e8c96f 30%,#fff4cc 45%,#e8c96f 60%,#b0882a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.gbox p{color:var(--od2);margin:0 0 20px}
+.gbox label{text-align:left;color:var(--od2);margin-top:12px}
+.gbox input{background:var(--black2);border-color:var(--bline);color:#fff}
+.gbox button{width:100%;margin-top:18px}
+.gerr{color:#f0a090;min-height:20px;font-size:14px;margin-top:10px}
+.sync{font-size:12px;color:var(--od3);white-space:nowrap}
+.sync.ok{color:#8fd19e}.sync.err{color:#f0a090}.sync.busy{color:var(--gpale)}
+.acct{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px;color:var(--od3);font-size:13px}
+.acct button{min-height:36px;font-size:13px}
 </style>
 </head>
 <body>
@@ -145,6 +158,7 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
   </div>
   <div class="acts" id="callActions">
    <div class="who" id="who">Novi lead</div>
+   <span class="sync" id="sync"></span>
    <button type="button" class="pri" id="copyAll">Kopiraj sve za CRM</button>
    <button type="button" class="ghost" id="reset">Novi lead</button>
   </div>
@@ -155,7 +169,7 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
 
 <div class="wrap hide" id="leadsView">
  <div class="lhead">
-  <div class="pill">Spremljeno u ovom pregledniku</div>
+  <div class="pill">Pregled svih poziva</div>
   <h1>Svi <em>leadovi</em></h1>
   <p>Svaki lead se sprema sam dok pišeš. Klikni na lead da vidiš sve odgovore.</p>
  </div>
@@ -165,6 +179,7 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
  </div>
  <div class="lcount" id="lCount"></div>
  <div id="lList"></div>
+ <div class="acct"><span id="who2"></span><button type="button" class="ghost hide" id="logout">Odjava</button></div>
  <div class="xport">
   <button type="button" class="ghost" id="xCsv">Preuzmi tablicu (CSV)</button>
   <button type="button" class="ghost" id="xCopy">Kopiraj tablicu</button>
@@ -176,6 +191,18 @@ section{background:var(--soft);color:var(--ink);border:1px solid var(--line);bor
 
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal hide" id="confirm"><div><p id="confirmTxt">Obrisati lead?</p><div class="row"><button type="button" id="cNo">Odustani</button><button type="button" class="pri" id="cYes">Obriši</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<div class="gate hide" id="gate">
+ <form id="gForm" class="gbox">
+  <div class="pill">Prijava</div>
+  <h1>Triage <em>poziv</em></h1>
+  <p>Upiši šifru tima. Ovaj uređaj će je zapamtiti, pa je upisuješ samo jednom.</p>
+  <label for="gPass">Šifra tima</label><input id="gPass" type="password" autocomplete="current-password" required>
+  <div class="gerr" id="gErr" role="alert"></div>
+  <button type="submit" class="pri" id="gBtn">Prijava</button>
+ </form>
+</div>
 
 <script>
 {
@@ -271,6 +298,58 @@ $('oDate').min=`${tm.getFullYear()}-${String(tm.getMonth()+1).padStart(2,'0')}-$
 
 let mode='A',curId=null,created=null;
 let leads=LS.get(LEADS,[]);if(!Array.isArray(leads))leads=[];
+// ── online spremanje (Supabase) ──
+const SB_URL='https://iyecaivafjpanynexzxr.supabase.co',SB_KEY='sb_publishable_pp4eQ0mNbFgiIHq3C-Ogjg_EKSqNCyX',TEAM_EMAIL='aureliuscaller@gmail.com';
+let sb=null,online=false,pushT={};
+const syncMsg=(t,cls)=>{const e=$('sync');if(!e)return;e.textContent=t;e.className='sync '+(cls||'')};
+function cloudPush(o){
+ if(!online)return;
+ clearTimeout(pushT[o.id]);syncMsg('Spremam…','busy');
+ pushT[o.id]=setTimeout(async()=>{
+  const {error}=await sb.from('leads').upsert({id:o.id,data:o,updated_at:new Date().toISOString()});
+  syncMsg(error?'Nije spremljeno online, provjeri internet':'Spremljeno online ✓',error?'err':'ok');
+ },700);
+}
+async function cloudDel(id){if(!online)return;const {error}=await sb.from('leads').delete().eq('id',id);if(error)toast('Brisanje online nije uspjelo')}
+async function cloudPull(){
+ if(!online)return;
+ const {data,error}=await sb.from('leads').select('id,data').order('created_at',{ascending:false});
+ if(error){syncMsg('Ne mogu dohvatiti leadove online','err');return}
+ const remote=data.map(r=>r.data).filter(Boolean);
+ const ids=new Set(remote.map(l=>l.id));
+ const localOnly=leads.filter(l=>l.id&&!ids.has(l.id));
+ if(localOnly.length){
+  const {error:e2}=await sb.from('leads').upsert(localOnly.map(l=>({id:l.id,data:l,created_at:new Date(l.created||Date.now()).toISOString(),updated_at:new Date().toISOString()})));
+  if(!e2)toast(`${localOnly.length} lokalnih leadova prebačeno online`);
+ }
+ leads=[...remote,...localOnly].sort((a,b)=>(b.created||0)-(a.created||0));
+ LS.set(LEADS,leads);tabCount();
+ if(!$('leadsView').classList.contains('hide'))renderLeads();
+ syncMsg('Spremljeno online ✓','ok');
+}
+async function cloudInit(){
+ if(!SB_URL||!SB_KEY||!TEAM_EMAIL){syncMsg('Spremljeno samo na ovom uređaju','');return}
+ if(!window.supabase){syncMsg('Online spremanje nije dostupno, spremam lokalno','err');return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ const {data:{session}}=await sb.auth.getSession();
+ if(session)return startOnline(session);
+ $('gate').classList.remove('hide');$('gPass').focus();
+}
+function startOnline(session){
+ online=true;$('gate').classList.add('hide');
+ $('who2').textContent='Prijavljen kao tim';$('logout').classList.remove('hide');
+ cloudPull();
+}
+$('gForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('gErr').textContent='';$('gBtn').disabled=true;$('gBtn').textContent='Prijavljujem…';
+ const {data,error}=await sb.auth.signInWithPassword({email:TEAM_EMAIL,password:$('gPass').value});
+ $('gBtn').disabled=false;$('gBtn').textContent='Prijava';
+ if(error){$('gErr').textContent='Pogrešna šifra.';return}
+ $('gPass').value='';startOnline(data.session);
+});
+$('logout').onclick=async()=>{await sb.auth.signOut();online=false;location.reload()};
+addEventListener('focus',()=>{if(online)cloudPull()});
+
 
 // trenutni lead iz forme
 const cur=()=>{const o={id:curId,created,mode,nurture:$('oNurture').checked};FIELDS.forEach(f=>o[f]=$(f).value.trim());return o};
@@ -305,6 +384,7 @@ function save(){
   const i=leads.findIndex(l=>l.id===curId);
   if(i<0)leads.unshift(o);else leads[i]=o;
   LS.set(LEADS,leads);
+  cloudPush(o);
  }
  tabCount();
 }
@@ -375,7 +455,7 @@ $('lList').addEventListener('click',e=>{
  else if(b.dataset.act==='del'){delId=id;$('confirmTxt').textContent=`Obrisati lead „${l.lName||l.lFirm||'Bez imena'}” iz pregleda? Ovo se ne može vratiti.`;$('confirm').classList.remove('hide');$('cNo').focus()}
 });
 $('cNo').onclick=()=>{$('confirm').classList.add('hide');delId=null};
-$('cYes').onclick=()=>{leads=leads.filter(l=>l.id!==delId);LS.set(LEADS,leads);if(delId===curId){curId=null;created=null}$('confirm').classList.add('hide');delId=null;tabCount();renderLeads();toast('Lead obrisan')};
+$('cYes').onclick=()=>{cloudDel(delId);leads=leads.filter(l=>l.id!==delId);LS.set(LEADS,leads);if(delId===curId){curId=null;created=null}$('confirm').classList.add('hide');delId=null;tabCount();renderLeads();toast('Lead obrisan')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('cNo').click()});
 
 // izvoz / uvoz
@@ -392,7 +472,7 @@ $('xCopy').onclick=e=>{if(!leads.length)return toast('Nema leadova');copy(toCsv(
 $('xJson').onclick=e=>{if(!dl(`triage-backup-${stamp()}.json`,JSON.stringify(leads,null,1),'application/json'))copy(JSON.stringify(leads),e.currentTarget)};
 $('xFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
- try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;let n=0;arr.forEach(l=>{if(l&&l.id&&!leads.some(x=>x.id===l.id)){leads.push(l);n++}});leads.sort((a,b)=>(b.created||0)-(a.created||0));LS.set(LEADS,leads);tabCount();renderLeads();toast(`Uvezeno ${n} novih leadova`)}catch(err){toast('Datoteka nije ispravna sigurnosna kopija')}
+ try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;let n=0;arr.forEach(l=>{if(l&&l.id&&!leads.some(x=>x.id===l.id)){leads.push(l);n++}});leads.sort((a,b)=>(b.created||0)-(a.created||0));LS.set(LEADS,leads);tabCount();renderLeads();toast(`Uvezeno ${n} novih leadova`);if(online)cloudPull()}catch(err){toast('Datoteka nije ispravna sigurnosna kopija')}
  e.target.value='';
 };
 
@@ -405,9 +485,10 @@ function show(v){
  if(L)renderLeads();
 }
 $('tabCall').onclick=()=>{location.hash='';show('call')};
-$('tabLeads').onclick=()=>{save();location.hash='leadovi';show('leads');window.scrollTo(0,0)};
+$('tabLeads').onclick=()=>{save();location.hash='leadovi';show('leads');window.scrollTo(0,0);cloudPull()};
 addEventListener('hashchange',()=>show(location.hash==='#leadovi'?'leads':'call'));
 tabCount();show(location.hash==='#leadovi'?'leads':'call');
+cloudInit();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
